@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('My Bidding History')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: bidderSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('My Bidding History', 'Bidder')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <div th:if="${#lists.isEmpty(bidHistory)}" class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="history"></i></div>
+                <h3 class="h5">Your Bidding History is Empty</h3>
+                <p class="small text-muted mb-3">Every secret bid you submit will be archived here privately.</p>
+                <a th:href="@{/bidder/auctions}" class="btn-forest">Browse Auctions</a>
+            </div>
+
+            <div class="surface-card overflow-hidden" th:unless="${#lists.isEmpty(bidHistory)}">
+                <div class="table-responsive">
+                    <table class="elegant-table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Auction Lot</th>
+                            <th>My Bid Amount</th>
+                            <th>Bid Record</th>
+                            <th>Auction Status</th>
+                            <th>Timestamp</th>
+                            <th>Note</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="bid : ${bidHistory}">
+                            <td class="small text-muted" th:text="${bid.id}">1</td>
+                            <td>
+                                <a th:href="@{'/bidder/auctions/' + ${bid.auctionId}}" class="fw-semibold" th:text="${bid.auctionTitle}">Title</a>
+                                <div class="small text-muted" th:text="${bid.itemName}">Item</div>
+                            </td>
+                            <td class="fw-bold" th:text="${currencySymbol} + ${#numbers.formatDecimal(bid.amount, 1, 'COMMA', 2, 'POINT')}">₹0</td>
+                            <td>
+                                <span th:if="${bid.active}" class="bid-history-active">Active</span>
+                                <span th:unless="${bid.active}" class="bid-history-archived">Historical</span>
+                            </td>
+                            <td><span th:replace="~{common/fragments :: statusBadge(${bid.auctionStatus})}"></span></td>
+                            <td class="small text-muted" th:text="${#temporals.format(bid.submittedAt, 'dd MMM yyyy, hh:mm:ss a')}">Time</td>
+                            <td class="small text-muted" th:text="${bid.note ?: '—'}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

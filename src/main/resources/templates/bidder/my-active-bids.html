@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('My Active Bids')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: bidderSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('My Active Bids', 'Bidder')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <div class="privacy-banner mb-4">
+                <i data-lucide="lock" style="width:18px;height:18px;"></i>
+                <div>These are your latest active sealed bids — one per auction lot. Only these active bids are evaluated when an auction closes.</div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(activeBids)}" class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="lock"></i></div>
+                <h3 class="h5">No Active Bids Yet</h3>
+                <p class="small text-muted mb-3">Explore live auctions and submit your first confidential bid.</p>
+                <a th:href="@{/bidder/auctions(status='ACTIVE')}" class="btn-forest">Browse Active Auctions</a>
+            </div>
+
+            <div class="surface-card overflow-hidden" th:unless="${#lists.isEmpty(activeBids)}">
+                <div class="table-responsive">
+                    <table class="elegant-table">
+                        <thead>
+                        <tr>
+                            <th>Auction Lot</th>
+                            <th>Auction Status</th>
+                            <th>My Active Bid</th>
+                            <th>Submitted At</th>
+                            <th>Note</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="bid : ${activeBids}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img th:src="@{${bid.imageUrl}}" th:alt="${bid.itemName}" class="thumb-sm">
+                                    <div>
+                                        <div class="fw-semibold" th:text="${bid.auctionTitle}">Title</div>
+                                        <div class="small text-muted" th:text="${bid.itemName}">Item</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span th:replace="~{common/fragments :: statusBadge(${bid.auctionStatus})}"></span></td>
+                            <td class="fw-bold" style="color:var(--forest);" th:text="${currencySymbol} + ${#numbers.formatDecimal(bid.amount, 1, 'COMMA', 2, 'POINT')}">₹0</td>
+                            <td class="small text-muted" th:text="${#temporals.format(bid.submittedAt, 'dd MMM yyyy, hh:mm:ss a')}">Time</td>
+                            <td class="small text-muted" th:text="${bid.note ?: '—'}">—</td>
+                            <td class="text-end">
+                                <a th:if="${bid.auctionStatus.name() == 'ACTIVE'}" th:href="@{'/bidder/auctions/' + ${bid.auctionId} + '/bid'}"
+                                   class="btn-forest py-1 px-2" style="font-size:0.8rem;">Revise Bid</a>
+                                <a th:href="@{'/bidder/auctions/' + ${bid.auctionId}}" class="btn-subtle py-1 px-2">Details</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

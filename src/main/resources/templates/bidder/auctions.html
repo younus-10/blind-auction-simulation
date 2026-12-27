@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('Browse Auctions')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: bidderSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('Browse Auctions', 'Bidder')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <form th:action="@{/bidder/auctions}" method="get" class="surface-card p-3 p-md-4 mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Search</label>
+                        <input type="text" name="q" th:value="${searchQuery}" class="form-control" placeholder="Search title or item...">
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option th:each="st : ${statuses}" th:value="${st.name()}"
+                                    th:selected="${selectedStatus != null and selectedStatus.name() == st.name()}"
+                                    th:text="${st.displayName}">Status</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}"
+                                    th:selected="${selectedCategory == cat}" th:text="${cat}">Cat</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Sort</label>
+                        <select name="sort" class="form-select">
+                            <option value="endSoon" th:selected="${selectedSort == 'endSoon'}">Ending Soon</option>
+                            <option value="startSoon" th:selected="${selectedSort == 'startSoon'}">Starting Soon</option>
+                            <option value="newest" th:selected="${selectedSort == 'newest'}">Newest</option>
+                            <option value="startingBidAsc" th:selected="${selectedSort == 'startingBidAsc'}">Start Bid ↑</option>
+                            <option value="startingBidDesc" th:selected="${selectedSort == 'startingBidDesc'}">Start Bid ↓</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 col-6 d-grid">
+                        <button type="submit" class="btn-forest justify-content-center">Go</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="privacy-banner mb-4">
+                <i data-lucide="lock" style="width:18px;height:18px;"></i>
+                <div><strong>Confidential Bidding Mode:</strong> Other bidders' amounts and rankings are strictly hidden until each auction closes.</div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(auctions)}" class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="search-x"></i></div>
+                <h3 class="h5">No Matching Auctions</h3>
+                <p class="small text-muted mb-3">Adjust your filters to explore more auction lots.</p>
+                <a th:href="@{/bidder/auctions}" class="btn-outline-forest">Show All Auctions</a>
+            </div>
+            <div class="row g-4" th:unless="${#lists.isEmpty(auctions)}">
+                <div class="col-md-6 col-xl-4" th:each="auction : ${auctions}">
+                    <div th:replace="~{common/fragments :: auctionCard(${auction}, '/bidder/auctions/' + ${auction.id})}"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

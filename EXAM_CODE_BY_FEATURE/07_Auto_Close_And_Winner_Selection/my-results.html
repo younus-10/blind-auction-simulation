@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('My Results')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: bidderSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('My Auction Results', 'Bidder')}"></header>
+        <main class="portal-content">
+            <h2 class="h4 mb-3">Auctions I Won</h2>
+            <div th:if="${#lists.isEmpty(winningResults)}" class="surface-card p-4 text-muted small mb-4">
+                You have not won any completed auctions yet. Keep participating in active sealed-bid rounds!
+            </div>
+            <div class="row g-4 mb-4" th:unless="${#lists.isEmpty(winningResults)}">
+                <div class="col-md-6" th:each="res : ${winningResults}">
+                    <div class="result-banner h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-uppercase fw-bold" style="color:var(--gold); letter-spacing:0.14em;">Winning Bidder</span>
+                            <i data-lucide="award" style="color:var(--gold);"></i>
+                        </div>
+                        <h3 class="h4 text-white mb-1" th:text="${res.auctionTitle}">Title</h3>
+                        <div class="font-display fw-bold my-2" style="font-size:2rem; color:var(--gold);"
+                             th:text="${currencySymbol} + ${#numbers.formatDecimal(res.winningAmount, 1, 'COMMA', 2, 'POINT')}">₹0</div>
+                        <p class="small opacity-85 mb-2" th:text="${res.summaryMessage}">Summary</p>
+                        <div class="small opacity-75">Resolved on <span th:text="${#temporals.format(res.determinedAt, 'dd MMM yyyy, hh:mm a')}">Date</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="h4 mb-3">All Completed Auctions I Participated In</h2>
+            <div th:if="${#lists.isEmpty(participatedResults)}" class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="award"></i></div>
+                <h3 class="h6">No Finalized Results Yet</h3>
+                <p class="small text-muted mb-0">Results are revealed automatically only after an auction closes.</p>
+            </div>
+            <div class="surface-card overflow-hidden" th:unless="${#lists.isEmpty(participatedResults)}">
+                <div class="table-responsive">
+                    <table class="elegant-table">
+                        <thead>
+                        <tr>
+                            <th>Auction Lot</th>
+                            <th>Winner</th>
+                            <th>Winning Amount</th>
+                            <th>Resolution</th>
+                            <th class="text-end">Details</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="res : ${participatedResults}">
+                            <td>
+                                <div class="fw-semibold" th:text="${res.auctionTitle}">Title</div>
+                                <div class="small text-muted" th:text="${res.itemName}">Item</div>
+                            </td>
+                            <td>
+                                <span th:if="${res.hasWinner}" class="fw-semibold" th:text="${res.winnerName}">Winner</span>
+                                <span th:unless="${res.hasWinner}" class="text-muted small">No Winner</span>
+                            </td>
+                            <td>
+                                <span th:if="${res.hasWinner}" class="fw-bold" th:text="${currencySymbol} + ${#numbers.formatDecimal(res.winningAmount, 1, 'COMMA', 2, 'POINT')}">₹0</span>
+                                <span th:unless="${res.hasWinner}" class="text-muted">—</span>
+                            </td>
+                            <td class="small text-muted" th:text="${res.summaryMessage}">Summary</td>
+                            <td class="text-end"><a th:href="@{'/bidder/auctions/' + ${res.auctionId}}" class="btn-subtle py-1 px-2">View</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

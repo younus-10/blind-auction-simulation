@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('Sign In')}"></head>
+<body>
+<button type="button" class="theme-toggle-btn theme-toggle-floating" data-theme-toggle aria-label="Toggle dark mode" title="Toggle Dark / Light Theme">
+    <i data-lucide="moon" class="icon-moon"></i>
+    <i data-lucide="sun" class="icon-sun"></i>
+</button>
+<div class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-brand-panel">
+            <div>
+                <div th:replace="~{common/fragments :: brandLogo(true, '/')}"></div>
+                <h1 class="h2 text-white mt-5 mb-3">Welcome Back to the Sealed Auction Room.</h1>
+                <p class="small mb-0" style="opacity:0.82;">
+                    Sign in to place confidential bids, review your private bidding history, or manage active
+                    academic auction cycles from your role-specific dashboard.
+                </p>
+            </div>
+            <div class="mt-5 pt-3 border-top small" style="border-color:rgba(229,225,213,0.18) !important; opacity:0.88;">
+                <div class="fw-semibold mb-2" style="color:var(--gold); letter-spacing:0.12em; text-transform:uppercase; font-size:0.7rem;">Demo Accounts (Local Seed)</div>
+                <div class="mb-1"><strong>Admin:</strong> admin@blindauction.edu / Admin@123</div>
+                <div><strong>Bidder:</strong> ananya@example.com / Bidder@123</div>
+            </div>
+        </div>
+        <div class="auth-form-panel">
+            <h2 class="h3 mb-1">Sign In</h2>
+            <p class="text-muted small mb-4">Enter your registered email and password.</p>
+
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <div th:if="${param.error}" class="alert-elegant alert-danger-elegant mb-3">
+                <i data-lucide="alert-circle" style="width:18px;height:18px;flex-shrink:0;"></i>
+                <span>Invalid email or password, or your account has been disabled. Please try again.</span>
+            </div>
+            <div th:if="${param.logout}" class="alert-elegant alert-success-elegant mb-3">
+                <i data-lucide="check-circle-2" style="width:18px;height:18px;flex-shrink:0;"></i>
+                <span>You have been signed out securely.</span>
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" required autofocus placeholder="you@example.com">
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required placeholder="••••••••">
+                </div>
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn-forest justify-content-center py-2">
+                        <i data-lucide="log-in" style="width:16px;height:16px;"></i>
+                        <span>Sign In</span>
+                    </button>
+                </div>
+            </form>
+
+            <p class="small text-muted text-center mb-0">
+                New bidder? <a th:href="@{/register}" class="fw-semibold">Create an account</a>
+                · <a th:href="@{/}">Back to Home</a>
+            </p>
+        </div>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

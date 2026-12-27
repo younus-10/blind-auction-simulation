@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('My Auctions')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: bidderSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('My Auctions', 'Bidder')}"></header>
+        <main class="portal-content">
+            <div th:if="${#lists.isEmpty(participatedAuctions)}" class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="layers"></i></div>
+                <h3 class="h5">You Have Not Participated Yet</h3>
+                <p class="small text-muted mb-3">Once you submit a sealed bid, that auction will appear here.</p>
+                <a th:href="@{/bidder/auctions}" class="btn-forest">Browse Auctions</a>
+            </div>
+
+            <div class="row g-4" th:unless="${#lists.isEmpty(participatedAuctions)}">
+                <div class="col-md-6 col-xl-4" th:each="auction : ${participatedAuctions}">
+                    <div th:replace="~{common/fragments :: auctionCard(${auction}, '/bidder/auctions/' + ${auction.id})}"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('Auction Results')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: adminSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('Auction Results', 'Administrator')}"></header>
+        <main class="portal-content">
+            <div class="surface-card overflow-hidden">
+                <div th:if="${#lists.isEmpty(results)}" class="p-5 text-center text-muted small">
+                    No auctions have completed yet. Results are recorded automatically when auctions close.
+                </div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(results)}">
+                    <table class="elegant-table">
+                        <thead>
+                        <tr>
+                            <th>Auction Lot</th>
+                            <th>Winner</th>
+                            <th>Winning Amount</th>
+                            <th>Bidders / Bids</th>
+                            <th>Tie-Break</th>
+                            <th>Resolution Summary</th>
+                            <th>Determined</th>
+                            <th class="text-end">Details</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${results}">
+                            <td>
+                                <div class="fw-semibold" th:text="${r.auctionTitle}">Title</div>
+                                <div class="small text-muted" th:text="${r.itemName}">Item</div>
+                            </td>
+                            <td>
+                                <span th:if="${r.hasWinner}" class="fw-bold" th:text="${r.winnerName}">Winner</span>
+                                <span th:unless="${r.hasWinner}" class="text-muted small">No Winner</span>
+                            </td>
+                            <td>
+                                <span th:if="${r.hasWinner}" class="fw-bold" style="color:var(--forest);"
+                                      th:text="${currencySymbol} + ${#numbers.formatDecimal(r.winningAmount, 1, 'COMMA', 2, 'POINT')}">₹0</span>
+                                <span th:unless="${r.hasWinner}" class="text-muted">—</span>
+                            </td>
+                            <td class="small" th:text="${r.totalBidders} + ' / ' + ${r.totalBids}">0 / 0</td>
+                            <td>
+                                <span th:if="${r.tieBreakApplied}" class="status-badge status-upcoming">Tie-Break Used</span>
+                                <span th:unless="${r.tieBreakApplied}" class="small text-muted">No</span>
+                            </td>
+                            <td class="small text-muted" th:text="${r.summaryMessage}">Summary</td>
+                            <td class="small text-muted" th:text="${#temporals.format(r.determinedAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                            <td class="text-end"><a th:href="@{'/admin/auctions/' + ${r.auctionId}}" class="btn-subtle py-1 px-2">View</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

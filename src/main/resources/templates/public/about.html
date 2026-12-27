@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('About the Project')}"></head>
+<body>
+<div th:replace="~{common/fragments :: publicNavbar('about')}"></div>
+
+<section class="py-5" style="background:var(--forest); color:var(--cream); border-bottom:3px solid var(--gold);">
+    <div class="container">
+        <div class="section-eyebrow" style="color:var(--gold);">Academic Documentation</div>
+        <h1 class="display-5 mb-2" style="color:var(--white);">About Blind Auction Simulation</h1>
+        <p class="mb-0" style="max-width:65ch; opacity:0.86;">
+            A BTech Computer Science Engineering full-stack Java project demonstrating sealed-bid auction mechanics,
+            server-side privacy enforcement, transactional database integrity, and automated winner resolution.
+        </p>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="surface-card p-4 p-md-5 mb-4">
+                    <h2 class="h3 mb-3">Purpose &amp; Scope</h2>
+                    <p>
+                        In traditional open auctions, bidders constantly react to competing offers, often leading to emotional
+                        overbidding or last-second manipulation. <strong>BLIND AUCTION SIMULATION</strong> models a
+                        sealed-bid auction environment where every bidder evaluates each item independently and submits
+                        confidential offers without visibility into rival amounts.
+                    </p>
+                    <p class="mb-0">
+                        This platform is strictly an academic simulation — intentionally excluding real payments, shopping
+                        carts, shipping, or commercial checkout modules so the focus remains on software architecture,
+                        security, database modeling, and fair auction algorithms.
+                    </p>
+                </div>
+
+                <div class="surface-card p-4 p-md-5">
+                    <h2 class="h3 mb-3">Core Bidding Rules</h2>
+                    <ul class="d-flex flex-column gap-2 mb-0">
+                        <li>Only authenticated accounts holding the <code>ROLE_BIDDER</code> role can submit bids on active, published auctions.</li>
+                        <li>A bidder may submit multiple sealed bids on the same auction; only their latest valid bid remains <strong>active</strong>.</li>
+                        <li>Earlier bids stay archived in the database as historical audit records visible only to the owning bidder and administrators.</li>
+                        <li>No bidder can view another bidder's bid amount, history, ranking, highest bid, or lowest bid while an auction is open.</li>
+                        <li>When an auction reaches its end time, the Spring Scheduler closes it automatically and selects the highest valid active bid.</li>
+                        <li>If multiple bidders submit the same highest active amount, the earliest-submitted bid wins deterministically.</li>
+                        <li>If no valid bids exist, the platform records <strong>NO WINNER — NO VALID BIDS RECEIVED</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="surface-card p-4 mb-4">
+                    <h3 class="h5 mb-3">Technology Stack</h3>
+                    <dl class="row small mb-0">
+                        <dt class="col-5 text-muted">Language</dt><dd class="col-7 fw-semibold">Java 21 LTS</dd>
+                        <dt class="col-5 text-muted">Framework</dt><dd class="col-7 fw-semibold">Spring Boot 3.4</dd>
+                        <dt class="col-5 text-muted">Web / View</dt><dd class="col-7 fw-semibold">Spring MVC &amp; Thymeleaf</dd>
+                        <dt class="col-5 text-muted">Security</dt><dd class="col-7 fw-semibold">Spring Security 6 (BCrypt)</dd>
+                        <dt class="col-5 text-muted">Persistence</dt><dd class="col-7 fw-semibold">Spring Data JPA / Hibernate</dd>
+                        <dt class="col-5 text-muted">Database</dt><dd class="col-7 fw-semibold">MySQL 8.x (Workbench)</dd>
+                        <dt class="col-5 text-muted">UI System</dt><dd class="col-7 fw-semibold">Bootstrap 5 &amp; Lucide Icons</dd>
+                        <dt class="col-5 text-muted">Testing</dt><dd class="col-7 fw-semibold">JUnit 5, Mockito, MockMvc</dd>
+                    </dl>
+                </div>
+
+                <div class="surface-card p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img th:src="@{/images/logo-mark.svg}" alt="Geometric Auction Mark" class="brand-mark">
+                        <div>
+                            <div class="small text-muted text-uppercase fw-bold" style="letter-spacing:0.1em;">Brand Identity</div>
+                            <div class="fw-semibold">Geometric Auction Mark</div>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0">
+                        Concept 4 monogram inspired by the letter <strong>B</strong>, styled in deep forest green
+                        (<code>#172B25</code>) and warm cream with subtle soft gold (<code>#C6A45C</code>) detailing.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{common/fragments :: publicFooter}"></div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

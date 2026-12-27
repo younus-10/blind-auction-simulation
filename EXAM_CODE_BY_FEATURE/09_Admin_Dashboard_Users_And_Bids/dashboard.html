@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('Admin Dashboard')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: adminSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('Administrator Dashboard', 'Administrator')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <!-- Quick Actions Header -->
+            <div class="surface-card p-4 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+                 style="background:var(--forest); color:var(--cream); border-left:4px solid var(--gold);">
+                <div>
+                    <div class="small text-uppercase fw-bold" style="color:var(--gold); letter-spacing:0.16em;">Control Center</div>
+                    <h2 class="h3 text-white mb-0">Auction Operations Overview</h2>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/admin/auctions/new}" class="btn-gold">
+                        <i data-lucide="plus" style="width:16px;height:16px;"></i><span>Create Auction</span>
+                    </a>
+                    <a th:href="@{/admin/bids}" class="btn-outline-forest" style="color:var(--cream); border-color:rgba(229,225,213,0.4);">
+                        <span>Audit All Bids</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 8 KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i data-lucide="users"></i></div>
+                        <div class="kpi-label">Total Users</div>
+                        <div class="kpi-value" th:text="${stats.totalUsers}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i data-lucide="user-check"></i></div>
+                        <div class="kpi-label">Total Bidders</div>
+                        <div class="kpi-value" th:text="${stats.totalBidders}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card kpi-card-accent">
+                        <div class="kpi-icon"><i data-lucide="layers"></i></div>
+                        <div class="kpi-label">Total Auctions</div>
+                        <div class="kpi-value" th:text="${stats.totalAuctions}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card kpi-card-accent">
+                        <div class="kpi-icon"><i data-lucide="activity"></i></div>
+                        <div class="kpi-label">Active Auctions</div>
+                        <div class="kpi-value" th:text="${stats.activeAuctions}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i data-lucide="calendar-clock"></i></div>
+                        <div class="kpi-label">Upcoming Auctions</div>
+                        <div class="kpi-value" th:text="${stats.upcomingAuctions}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i data-lucide="check-circle-2"></i></div>
+                        <div class="kpi-label">Completed Auctions</div>
+                        <div class="kpi-value" th:text="${stats.completedAuctions}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card kpi-card-accent">
+                        <div class="kpi-icon"><i data-lucide="file-lock-2"></i></div>
+                        <div class="kpi-label">Total Bids Submitted</div>
+                        <div class="kpi-value" th:text="${stats.totalBids}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card kpi-card-accent">
+                        <div class="kpi-icon"><i data-lucide="award"></i></div>
+                        <div class="kpi-label">Total Winners</div>
+                        <div class="kpi-value" th:text="${stats.totalWinners}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Recent Auctions -->
+                <div class="col-xl-7">
+                    <div class="surface-card overflow-hidden h-100">
+                        <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                            <h3 class="h5 mb-0">Recent Auctions</h3>
+                            <a th:href="@{/admin/auctions}" class="small fw-semibold">Manage all →</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="elegant-table">
+                                <thead>
+                                <tr>
+                                    <th>Auction</th>
+                                    <th>Start Bid</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="a : ${recentAuctions}">
+                                    <td>
+                                        <div class="fw-semibold" th:text="${a.title}">Title</div>
+                                        <div class="small text-muted" th:text="${a.itemName}">Item</div>
+                                    </td>
+                                    <td class="fw-semibold" th:text="${currencySymbol} + ${#numbers.formatDecimal(a.startingBid, 1, 'COMMA', 2, 'POINT')}">₹0</td>
+                                    <td><span th:replace="~{common/fragments :: statusBadge(${a.status})}"></span></td>
+                                    <td class="text-end">
+                                        <a th:href="@{'/admin/auctions/' + ${a.id}}" class="btn-subtle py-1 px-2">Inspect</a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Registrations -->
+                <div class="col-xl-5">
+                    <div class="surface-card overflow-hidden h-100">
+                        <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                            <h3 class="h5 mb-0">Recent Registrations</h3>
+                            <a th:href="@{/admin/users}" class="small fw-semibold">Directory →</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="elegant-table">
+                                <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="u : ${recentUsers}">
+                                    <td>
+                                        <div class="fw-semibold" th:text="${u.fullName}">Name</div>
+                                        <div class="small text-muted" th:text="${u.email}">Email</div>
+                                    </td>
+                                    <td class="small" th:text="${u.role.displayName}">Role</td>
+                                    <td>
+                                        <span th:if="${u.enabled}" class="bid-history-active">Active</span>
+                                        <span th:unless="${u.enabled}" class="bid-history-archived">Disabled</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Bidding Activity -->
+                <div class="col-12">
+                    <div class="surface-card overflow-hidden">
+                        <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                            <h3 class="h5 mb-0">Recent Sealed Bidding Activity (Admin Only)</h3>
+                            <a th:href="@{/admin/bids}" class="small fw-semibold">View all bids →</a>
+                        </div>
+                        <div th:if="${#lists.isEmpty(recentBids)}" class="p-4 text-center text-muted small">No bids submitted yet.</div>
+                        <div class="table-responsive" th:unless="${#lists.isEmpty(recentBids)}">
+                            <table class="elegant-table">
+                                <thead>
+                                <tr>
+                                    <th>Auction</th>
+                                    <th>Bidder</th>
+                                    <th>Amount</th>
+                                    <th>Record</th>
+                                    <th>Submitted</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="b : ${recentBids}">
+                                    <td class="fw-semibold" th:text="${b.auctionTitle}">Title</td>
+                                    <td th:text="${b.bidderName}">Bidder</td>
+                                    <td class="fw-bold" th:text="${currencySymbol} + ${#numbers.formatDecimal(b.amount, 1, 'COMMA', 2, 'POINT')}">₹0</td>
+                                    <td>
+                                        <span th:if="${b.active}" class="bid-history-active">Active</span>
+                                        <span th:unless="${b.active}" class="bid-history-archived">Historical</span>
+                                    </td>
+                                    <td class="small text-muted" th:text="${#temporals.format(b.submittedAt, 'dd MMM yyyy, hh:mm:ss a')}">Time</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

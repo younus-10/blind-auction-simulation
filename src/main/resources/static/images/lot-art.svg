@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#E5E1D5"/>
+  <rect x="28" y="28" width="584" height="364" fill="none" stroke="#172B25" stroke-width="1.2" stroke-opacity="0.25"/>
+  <g transform="translate(150,82)">
+    <rect width="102" height="220" fill="#FFFFFF" stroke="#172B25" stroke-width="3"/>
+    <path d="M51 186 C51 130, 26 98, 28 52 C64 78, 72 132, 51 186 Z" fill="#315B48"/>
+  </g>
+  <g transform="translate(269,82)">
+    <rect width="102" height="220" fill="#FFFFFF" stroke="#172B25" stroke-width="3"/>
+    <circle cx="51" cy="110" r="30" fill="#C6A45C" fill-opacity="0.85"/>
+    <path d="M51 190 L51 54" stroke="#172B25" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(388,82)">
+    <rect width="102" height="220" fill="#FFFFFF" stroke="#172B25" stroke-width="3"/>
+    <path d="M51 186 C51 130, 76 98, 74 52 C38 78, 30 132, 51 186 Z" fill="#172B25"/>
+  </g>
+  <text x="320" y="366" text-anchor="middle" fill="#172B25" font-family="Georgia, serif" font-size="16" letter-spacing="4">BOTANICAL LITHOGRAPH SERIES</text>
+</svg>

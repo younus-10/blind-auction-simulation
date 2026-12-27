@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('Register')}"></head>
+<body>
+<button type="button" class="theme-toggle-btn theme-toggle-floating" data-theme-toggle aria-label="Toggle dark mode" title="Toggle Dark / Light Theme">
+    <i data-lucide="moon" class="icon-moon"></i>
+    <i data-lucide="sun" class="icon-sun"></i>
+</button>
+<div class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-brand-panel">
+            <div>
+                <div th:replace="~{common/fragments :: brandLogo(true, '/')}"></div>
+                <h1 class="h2 text-white mt-5 mb-3">Register as a Confidential Bidder.</h1>
+                <p class="small mb-0" style="opacity:0.82;">
+                    All self-registered accounts are created as <strong>Bidder</strong> profiles with passwords
+                    protected using BCrypt hashing. Administrator privileges are restricted to authorized accounts only.
+                </p>
+            </div>
+            <div class="mt-5 pt-3 border-top small" style="border-color:rgba(229,225,213,0.18) !important; opacity:0.82;">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <i data-lucide="shield-check" style="width:15px;height:15px;color:var(--gold);"></i>
+                    <span>Protected by CSRF &amp; Spring Security</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="eye-off" style="width:15px;height:15px;color:var(--gold);"></i>
+                    <span>Your bid amounts stay private at all times</span>
+                </div>
+            </div>
+        </div>
+        <div class="auth-form-panel">
+            <h2 class="h3 mb-1">Create Account</h2>
+            <p class="text-muted small mb-4">Register to participate in active blind auctions.</p>
+
+            <div th:if="${errorMessage}" class="alert-elegant alert-danger-elegant mb-3">
+                <i data-lucide="alert-circle" style="width:18px;height:18px;flex-shrink:0;"></i>
+                <span th:text="${errorMessage}">Error</span>
+            </div>
+
+            <form th:action="@{/register}" th:object="${registerForm}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" th:field="*{fullName}" class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid'" placeholder="e.g., Arjun Mehta">
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" th:field="*{email}" class="form-control" th:classappend="${#fields.hasErrors('email')} ? ' is-invalid'" placeholder="arjun@example.com">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone Number <span class="text-muted fw-normal">(optional)</span></label>
+                    <input type="text" th:field="*{phone}" class="form-control" th:classappend="${#fields.hasErrors('phone')} ? ' is-invalid'" placeholder="+91 98765 43210">
+                    <div class="invalid-feedback" th:errors="*{phone}"></div>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input type="password" th:field="*{password}" class="form-control" th:classappend="${#fields.hasErrors('password')} ? ' is-invalid'" placeholder="Min 8 characters">
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" th:field="*{confirmPassword}" class="form-control" th:classappend="${#fields.hasErrors('confirmPassword')} ? ' is-invalid'" placeholder="Repeat password">
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                    </div>
+                </div>
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn-forest justify-content-center py-2">
+                        <i data-lucide="user-plus" style="width:16px;height:16px;"></i>
+                        <span>Register Account</span>
+                    </button>
+                </div>
+            </form>
+
+            <p class="small text-muted text-center mb-0">
+                Already registered? <a th:href="@{/login}" class="fw-semibold">Sign in</a>
+                · <a th:href="@{/}">Back to Home</a>
+            </p>
+        </div>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

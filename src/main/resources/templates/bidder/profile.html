@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('My Profile')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: bidderSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('My Profile', 'Bidder')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="surface-card p-4">
+                        <h2 class="h4 mb-3">Profile Details</h2>
+                        <form th:action="@{/bidder/profile}" th:object="${profileForm}" method="post" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-control bg-light" th:value="${userAccount.email}" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" th:field="*{fullName}" class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" th:field="*{phone}" class="form-control" th:classappend="${#fields.hasErrors('phone')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Short Bio / Collecting Interests</label>
+                                <textarea rows="3" th:field="*{bio}" class="form-control" th:classappend="${#fields.hasErrors('bio')} ? ' is-invalid'"></textarea>
+                                <div class="invalid-feedback" th:errors="*{bio}"></div>
+                            </div>
+                            <button type="submit" class="btn-forest">Save Profile</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="surface-card p-4">
+                        <h2 class="h4 mb-3">Change Password</h2>
+                        <form th:action="@{/bidder/profile/password}" th:object="${passwordForm}" method="post" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label">Current Password</label>
+                                <input type="password" th:field="*{currentPassword}" class="form-control" th:classappend="${#fields.hasErrors('currentPassword')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{currentPassword}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">New Password</label>
+                                <input type="password" th:field="*{newPassword}" class="form-control" th:classappend="${#fields.hasErrors('newPassword')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{newPassword}"></div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Confirm New Password</label>
+                                <input type="password" th:field="*{confirmNewPassword}" class="form-control" th:classappend="${#fields.hasErrors('confirmNewPassword')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{confirmNewPassword}"></div>
+                            </div>
+                            <button type="submit" class="btn-outline-forest">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

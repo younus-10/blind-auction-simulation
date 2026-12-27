@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{common/fragments :: head(${auction.title})}"></head>
+<body>
+<div th:replace="~{common/fragments :: publicNavbar('auctions')}"></div>
+
+<section class="section-pad py-5">
+    <div class="container">
+        <nav class="mb-4 small">
+            <a th:href="@{/auctions}" class="d-inline-flex align-items-center gap-1 text-muted">
+                <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
+                <span>Back to Available Auctions</span>
+            </a>
+        </nav>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="surface-card overflow-hidden">
+                    <img th:src="@{${auction.imageUrl}}" th:alt="${auction.itemName}"
+                         style="width:100%; max-height:420px; object-fit:cover; background:var(--forest);">
+                    <div class="p-4 p-md-5">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <span class="auction-category mb-0" th:text="${auction.category}">Category</span>
+                            <span th:replace="~{common/fragments :: statusBadge(${auction.status})}"></span>
+                        </div>
+                        <h1 class="h2 mb-1" th:text="${auction.title}">Auction Title</h1>
+                        <p class="text-muted small mb-4">Item: <strong th:text="${auction.itemName}">Item</strong></p>
+
+                        <h2 class="h5 mb-2">Lot Description</h2>
+                        <p class="mb-0" style="white-space:pre-line;" th:text="${auction.description}">Description</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="surface-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <div class="small text-uppercase text-muted fw-bold" style="letter-spacing:0.1em;">Starting Bid</div>
+                            <div class="font-display fw-bold" style="font-size:2rem; color:var(--forest);"
+                                 th:text="${currencySymbol} + ${#numbers.formatDecimal(auction.startingBid, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                        </div>
+                        <span th:if="${auction.status.name() == 'ACTIVE'}" class="countdown-pill">
+                            <i data-lucide="clock" style="width:14px;height:14px;"></i>
+                            <span th:attr="data-countdown-target=${auction.endTimeIso},data-countdown-done='Closing now'">Active</span>
+                        </span>
+                    </div>
+
+                    <dl class="row small mb-4 pt-3 border-top">
+                        <dt class="col-5 text-muted">Start Schedule</dt>
+                        <dd class="col-7 fw-semibold" th:text="${#temporals.format(auction.startTime, 'dd MMM yyyy, hh:mm a')}">Start</dd>
+                        <dt class="col-5 text-muted">End Schedule</dt>
+                        <dd class="col-7 fw-semibold" th:text="${#temporals.format(auction.endTime, 'dd MMM yyyy, hh:mm a')}">End</dd>
+                        <dt class="col-5 text-muted">Auction Type</dt>
+                        <dd class="col-7 fw-semibold">Sealed-Bid (Blind)</dd>
+                    </dl>
+
+                    <!-- Action Area based on Status & Auth -->
+                    <div th:if="${auction.status.name() == 'ACTIVE'}">
+                        <div sec:authorize="hasRole('BIDDER')" class="d-grid gap-2">
+                            <a th:href="@{'/bidder/auctions/' + ${auction.id} + '/bid'}" class="btn-forest justify-content-center py-2">
+                                <i data-lucide="lock" style="width:16px;height:16px;"></i>
+                                <span th:text="${myActiveBid != null} ? 'Submit Revised Secret Bid' : 'Submit Secret Bid'">Submit Secret Bid</span>
+                            </a>
+                        </div>
+                        <div sec:authorize="isAnonymous()" class="d-grid gap-2">
+                            <a th:href="@{/login}" class="btn-forest justify-content-center py-2">Sign In to Submit Secret Bid</a>
+                            <a th:href="@{/register}" class="btn-outline-forest justify-content-center py-2">Register as New Bidder</a>
+                        </div>
+                        <div sec:authorize="hasRole('ADMIN')" class="d-grid">
+                            <a th:href="@{'/admin/auctions/' + ${auction.id}}" class="btn-outline-forest justify-content-center">
+                                Open Administrator View
+                            </a>
+                        </div>
+                    </div>
+
+                    <div th:if="${auction.status.name() == 'UPCOMING'}" class="alert-elegant" style="background:var(--warning-bg); color:var(--warning); border-color:#E8D5A8;">
+                        <i data-lucide="calendar-clock" style="width:18px;height:18px;flex-shrink:0;"></i>
+                        <span>Bidding has not opened yet. This lot will accept secret bids automatically at its start time.</span>
+                    </div>
+
+                    <div th:if="${auction.status.name() == 'CANCELLED'}" class="alert-elegant alert-danger-elegant">
+                        <i data-lucide="x-circle" style="width:18px;height:18px;flex-shrink:0;"></i>
+                        <span>This auction was cancelled by the administrator. No winner will be declared.</span>
+                    </div>
+                </div>
+
+                <!-- Privacy Notice (Active / Upcoming) -->
+                <div th:if="${auction.status.name() == 'ACTIVE' or auction.status.name() == 'UPCOMING'}" class="privacy-banner mb-4">
+                    <i data-lucide="eye-off" style="width:18px;height:18px;"></i>
+                    <div>
+                        <strong>Sealed Confidentiality:</strong> Other participants' bid amounts, highest bid, lowest bid,
+                        and rankings remain completely hidden until this auction closes.
+                    </div>
+                </div>
+
+                <!-- Authenticated Bidder's Own Active Bid Summary -->
+                <div th:if="${myActiveBid != null}" class="surface-card p-4 mb-4" style="border-left:4px solid var(--muted-green);">
+                    <div class="small text-uppercase text-muted fw-bold mb-1" style="letter-spacing:0.1em;">Your Current Active Bid (Private)</div>
+                    <div class="font-display fw-bold" style="font-size:1.8rem; color:var(--forest);"
+                         th:text="${currencySymbol} + ${#numbers.formatDecimal(myActiveBid.amount, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                    <div class="small text-muted">
+                        Submitted <span th:text="${#temporals.format(myActiveBid.submittedAt, 'dd MMM yyyy, hh:mm:ss a')}">Time</span>
+                        · Total bids by you: <span th:text="${#lists.size(myBidHistory)}">1</span>
+                    </div>
+                </div>
+
+                <!-- Revealed Final Result (Strictly ONLY when COMPLETED) -->
+                <div th:if="${auction.status.name() == 'COMPLETED' and publicResult != null}">
+                    <div th:if="${publicResult.hasWinner}" class="result-banner">
+                        <div class="d-flex align-items-center gap-2 mb-2" style="color:var(--gold); font-size:0.78rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:700;">
+                            <i data-lucide="award" style="width:16px;height:16px;"></i>
+                            <span>Official Auction Result</span>
+                        </div>
+                        <div class="small opacity-75">Winning Bidder</div>
+                        <div class="h3 text-white mb-3" th:text="${publicResult.winnerName}">Winner</div>
+                        <div class="small opacity-75">Winning Amount</div>
+                        <div class="font-display fw-bold mb-3" style="font-size:2.3rem; color:var(--gold);"
+                             th:text="${currencySymbol} + ${#numbers.formatDecimal(publicResult.winningAmount, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                        <p class="small mb-2 opacity-85" th:text="${publicResult.summaryMessage}">Summary</p>
+                        <div class="small opacity-75 pt-2 border-top" style="border-color:rgba(229,225,213,0.18) !important;">
+                            Participants: <span th:text="${publicResult.totalBidders}">0</span> ·
+                            Sealed Submissions: <span th:text="${publicResult.totalBids}">0</span> ·
+                            Losing bid amounts remain confidential.
+                        </div>
+                    </div>
+                    <div th:unless="${publicResult.hasWinner}" class="result-banner-empty text-center">
+                        <i data-lucide="info" style="color:var(--muted-green); margin-bottom:8px;"></i>
+                        <div class="fw-bold" th:text="${publicResult.summaryMessage}">NO WINNER — NO VALID BIDS RECEIVED</div>
+                        <p class="small text-muted mb-0 mt-1">This auction closed with zero eligible active submissions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{common/fragments :: publicFooter}"></div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

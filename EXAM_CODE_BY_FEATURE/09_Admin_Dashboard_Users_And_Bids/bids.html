@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('All Sealed Bids')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: adminSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('View All Bids', 'Administrator')}"></header>
+        <main class="portal-content">
+            <div class="privacy-banner mb-4">
+                <i data-lucide="shield" style="width:18px;height:18px;"></i>
+                <div><strong>Administrator-Only Audit View:</strong> Bidders never have access to this endpoint or any other participant's bid records.</div>
+            </div>
+
+            <form th:action="@{/admin/bids}" method="get" class="surface-card p-3 mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Filter by Auction</label>
+                        <select name="auctionId" class="form-select">
+                            <option value="">All Auctions</option>
+                            <option th:each="a : ${auctions}" th:value="${a.id}"
+                                    th:selected="${selectedAuctionId != null and selectedAuctionId == a.id}"
+                                    th:text="${a.title} + ' (' + ${a.status.displayName} + ')'">Auction</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 pt-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="onlyActive" value="true" id="onlyActiveChk" th:checked="${onlyActive}">
+                            <label class="form-check-label small fw-semibold" for="onlyActiveChk">Show active valid bids only</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn-forest justify-content-center">Apply</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="surface-card overflow-hidden">
+                <div th:if="${#lists.isEmpty(bids)}" class="p-5 text-center text-muted small">No bids match the current filter.</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(bids)}">
+                    <table class="elegant-table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Auction</th>
+                            <th>Bidder</th>
+                            <th>Amount</th>
+                            <th>Record</th>
+                            <th>Auction Status</th>
+                            <th>Submitted At</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="b : ${bids}">
+                            <td class="small text-muted" th:text="${b.id}">1</td>
+                            <td>
+                                <a th:href="@{'/admin/auctions/' + ${b.auctionId}}" class="fw-semibold" th:text="${b.auctionTitle}">Title</a>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${b.bidderName}">Bidder</div>
+                                <div class="small text-muted" th:text="${b.bidderEmail}">Email</div>
+                            </td>
+                            <td class="fw-bold" th:text="${currencySymbol} + ${#numbers.formatDecimal(b.amount, 1, 'COMMA', 2, 'POINT')}">₹0</td>
+                            <td>
+                                <span th:if="${b.active}" class="bid-history-active">Active</span>
+                                <span th:unless="${b.active}" class="bid-history-archived">Historical</span>
+                            </td>
+                            <td><span th:replace="~{common/fragments :: statusBadge(${b.auctionStatus})}"></span></td>
+                            <td class="small text-muted" th:text="${#temporals.format(b.submittedAt, 'dd MMM yyyy, HH:mm:ss')}">Time</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

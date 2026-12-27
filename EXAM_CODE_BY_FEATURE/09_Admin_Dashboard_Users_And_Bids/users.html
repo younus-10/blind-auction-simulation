@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head(${pageTitle})}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: adminSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar(${pageTitle}, 'Administrator')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <form th:action="${activeNav == 'bidders'} ? @{/admin/bidders} : @{/admin/users}" method="get" class="surface-card p-3 mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Search by Name or Email</label>
+                        <input type="text" name="q" th:value="${searchQuery}" class="form-control" placeholder="Search users...">
+                    </div>
+                    <div class="col-md-3" th:if="${activeNav != 'bidders'}">
+                        <label class="form-label">Role</label>
+                        <select name="role" class="form-select">
+                            <option value="">All Roles</option>
+                            <option value="ROLE_BIDDER" th:selected="${selectedRole != null and selectedRole.name() == 'ROLE_BIDDER'}">Bidder</option>
+                            <option value="ROLE_ADMIN" th:selected="${selectedRole != null and selectedRole.name() == 'ROLE_ADMIN'}">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn-forest justify-content-center">Search</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="surface-card overflow-hidden">
+                <div th:if="${#lists.isEmpty(users)}" class="p-5 text-center text-muted small">No matching user accounts found.</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(users)}">
+                    <table class="elegant-table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users}">
+                            <td class="small text-muted" th:text="${u.id}">1</td>
+                            <td class="fw-semibold" th:text="${u.fullName}">Name</td>
+                            <td class="small" th:text="${u.email}">Email</td>
+                            <td class="small text-muted" th:text="${u.phone ?: '—'}">—</td>
+                            <td class="small fw-semibold" th:text="${u.role.displayName}">Role</td>
+                            <td>
+                                <span th:if="${u.enabled}" class="bid-history-active">Active</span>
+                                <span th:unless="${u.enabled}" class="bid-history-archived">Disabled</span>
+                            </td>
+                            <td class="small text-muted" th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}">Date</td>
+                            <td class="text-end">
+                                <form th:if="${u.email != currentUserEmail}"
+                                      th:action="@{'/admin/users/' + ${u.id} + '/toggle-status'}" method="post" class="d-inline">
+                                    <input type="hidden" name="redirectTo" th:value="${activeNav == 'bidders'} ? '/admin/bidders' : '/admin/users'">
+                                    <button type="submit" class="btn-subtle py-1 px-2"
+                                            th:text="${u.enabled} ? 'Disable' : 'Enable'"
+                                            th:attr="data-confirm=${u.enabled} ? 'Disable this account?' : 'Re-enable this account?'"></button>
+                                </form>
+                                <span th:if="${u.email == currentUserEmail}" class="small text-muted">Current</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

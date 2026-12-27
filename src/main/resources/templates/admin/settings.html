@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('System Settings')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: adminSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('System Settings', 'Administrator')}"></header>
+        <main class="portal-content">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="surface-card p-4 mb-4">
+                        <h2 class="h4 mb-3">Runtime &amp; Scheduler Configuration</h2>
+                        <dl class="row small mb-0">
+                            <dt class="col-5 text-muted py-2 border-bottom">Application Name</dt>
+                            <dd class="col-7 fw-semibold py-2 border-bottom" th:text="${appName}">BLIND AUCTION SIMULATION</dd>
+                            <dt class="col-5 text-muted py-2 border-bottom">Database Profile</dt>
+                            <dd class="col-7 fw-semibold py-2 border-bottom" th:text="${dbMode}">MySQL</dd>
+                            <dt class="col-5 text-muted py-2 border-bottom">Auto-Close Interval</dt>
+                            <dd class="col-7 fw-semibold py-2 border-bottom" th:text="'Every ' + ${schedulerSeconds} + ' seconds'">15s</dd>
+                            <dt class="col-5 text-muted py-2 border-bottom">Application Timezone</dt>
+                            <dd class="col-7 fw-semibold py-2 border-bottom" th:text="${appTimezone}">Asia/Kolkata</dd>
+                            <dt class="col-5 text-muted py-2 border-bottom">Password Hashing</dt>
+                            <dd class="col-7 fw-semibold py-2 border-bottom">BCrypt (Strength 12)</dd>
+                            <dt class="col-5 text-muted py-2">Tie-Breaker Policy</dt>
+                            <dd class="col-7 fw-semibold py-2">Earliest-Submission Wins</dd>
+                        </dl>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="surface-card p-4">
+                        <h2 class="h4 mb-3">Database Record Summary</h2>
+                        <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                            <li class="d-flex justify-content-between py-1 border-bottom"><span>Registered Users</span><strong th:text="${stats.totalUsers}">0</strong></li>
+                            <li class="d-flex justify-content-between py-1 border-bottom"><span>Auctions Recorded</span><strong th:text="${stats.totalAuctions}">0</strong></li>
+                            <li class="d-flex justify-content-between py-1 border-bottom"><span>Total Secret Bids</span><strong th:text="${stats.totalBids}">0</strong></li>
+                            <li class="d-flex justify-content-between py-1"><span>Finalized Results</span><strong th:text="${stats.completedAuctions}">0</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('Available Auctions')}"></head>
+<body>
+<div th:replace="~{common/fragments :: publicNavbar('auctions')}"></div>
+
+<section class="py-5" style="background:var(--forest); color:var(--cream); border-bottom:3px solid var(--gold);">
+    <div class="container">
+        <div class="section-eyebrow" style="color:var(--gold);">Catalogue</div>
+        <h1 class="display-5 mb-2" style="color:var(--white);">Available Auctions</h1>
+        <p class="mb-0" style="opacity:0.84;">Browse upcoming, active, and completed sealed-bid auctions. Competing bids stay confidential until closing.</p>
+    </div>
+</section>
+
+<section class="section-pad py-5">
+    <div class="container">
+        <!-- Filter & Search Bar -->
+        <form th:action="@{/auctions}" method="get" class="surface-card p-3 p-md-4 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Search Lots</label>
+                    <input type="text" name="q" th:value="${searchQuery}" class="form-control" placeholder="Search title, item name, description...">
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option th:each="st : ${statuses}" th:value="${st.name()}"
+                                th:selected="${selectedStatus != null and selectedStatus.name() == st.name()}"
+                                th:text="${st.displayName}">Status</option>
+                    </select>
+                </div>
+                <div class="col-md-2 col-6">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        <option th:each="cat : ${categories}" th:value="${cat}"
+                                th:selected="${selectedCategory == cat}" th:text="${cat}">Cat</option>
+                    </select>
+                </div>
+                <div class="col-md-2 col-6">
+                    <label class="form-label">Sort By</label>
+                    <select name="sort" class="form-select">
+                        <option value="endSoon" th:selected="${selectedSort == 'endSoon'}">Ending Soon</option>
+                        <option value="startSoon" th:selected="${selectedSort == 'startSoon'}">Starting Soon</option>
+                        <option value="newest" th:selected="${selectedSort == 'newest'}">Newest Added</option>
+                        <option value="startingBidAsc" th:selected="${selectedSort == 'startingBidAsc'}">Lowest Start Bid</option>
+                        <option value="startingBidDesc" th:selected="${selectedSort == 'startingBidDesc'}">Highest Start Bid</option>
+                        <option value="title" th:selected="${selectedSort == 'title'}">Title (A–Z)</option>
+                    </select>
+                </div>
+                <div class="col-md-1 col-6 d-grid">
+                    <button type="submit" class="btn-forest justify-content-center py-2">Filter</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="privacy-banner mb-4">
+            <i data-lucide="shield-alert" style="width:18px;height:18px;"></i>
+            <div>
+                <strong>Blind Bidding Privacy Notice:</strong> Live bid amounts, highest/lowest offers, and bidder rankings
+                are never displayed for active auctions. Only the winning bid is revealed once an auction completes.
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(auctions)}" class="empty-state">
+            <div class="empty-state-icon"><i data-lucide="search-x"></i></div>
+            <h3 class="h5">No Auctions Match Your Filter</h3>
+            <p class="small text-muted mb-3">Try clearing your search keyword or selecting a different status.</p>
+            <a th:href="@{/auctions}" class="btn-outline-forest">Reset Filters</a>
+        </div>
+
+        <div class="row g-4" th:unless="${#lists.isEmpty(auctions)}">
+            <div class="col-md-6 col-lg-4" th:each="auction : ${auctions}">
+                <div th:replace="~{common/fragments :: auctionCard(${auction}, '/auctions/' + ${auction.id})}"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{common/fragments :: publicFooter}"></div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

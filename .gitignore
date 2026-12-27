@@ -1,0 +1,35 @@
+# Maven build output
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Local H2 demo database files
+data/
+*.mv.db
+*.trace.db
+
+# Runtime uploaded auction images
+uploads/
+
+# Environment & secret files
+.env
+*.local.properties
+
+# IDE & Editor files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# Logs & OS metadata
+logs/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

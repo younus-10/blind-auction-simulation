@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('Manage Auctions')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: adminSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('Manage Auctions', 'Administrator')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <p class="text-muted small mb-0">Create, edit, publish, start, close, or cancel sealed-bid auction lots.</p>
+                <a th:href="@{/admin/auctions/new}" class="btn-forest">
+                    <i data-lucide="plus" style="width:16px;height:16px;"></i><span>Create New Auction</span>
+                </a>
+            </div>
+
+            <form th:action="@{/admin/auctions}" method="get" class="surface-card p-3 mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Search</label>
+                        <input type="text" name="q" th:value="${searchQuery}" class="form-control" placeholder="Title or item name...">
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option th:each="st : ${statuses}" th:value="${st.name()}"
+                                    th:selected="${selectedStatus != null and selectedStatus.name() == st.name()}"
+                                    th:text="${st.displayName}">Status</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="">All</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:selected="${selectedCategory == cat}" th:text="${cat}">Cat</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Sort</label>
+                        <select name="sort" class="form-select">
+                            <option value="newest" th:selected="${selectedSort == 'newest'}">Newest</option>
+                            <option value="endSoon" th:selected="${selectedSort == 'endSoon'}">End Time</option>
+                            <option value="startSoon" th:selected="${selectedSort == 'startSoon'}">Start Time</option>
+                            <option value="startingBidDesc" th:selected="${selectedSort == 'startingBidDesc'}">Start Bid ↓</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 col-6 d-grid">
+                        <button type="submit" class="btn-forest justify-content-center">Go</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="surface-card overflow-hidden">
+                <div th:if="${#lists.isEmpty(auctions)}" class="p-5 text-center text-muted small">No auctions found.</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(auctions)}">
+                    <table class="elegant-table">
+                        <thead>
+                        <tr>
+                            <th>Lot</th>
+                            <th>Starting Bid</th>
+                            <th>Schedule</th>
+                            <th>Published</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="a : ${auctions}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img th:src="@{${a.imageUrl ?: '/images/lot-default.svg'}}" class="thumb-sm" th:alt="${a.itemName}">
+                                    <div>
+                                        <a th:href="@{'/admin/auctions/' + ${a.id}}" class="fw-semibold" th:text="${a.title}">Title</a>
+                                        <div class="small text-muted" th:text="${a.itemName}">Item</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="fw-semibold" th:text="${currencySymbol} + ${#numbers.formatDecimal(a.startingBid, 1, 'COMMA', 2, 'POINT')}">₹0</td>
+                            <td class="small text-muted">
+                                <div th:text="${#temporals.format(a.startTime, 'dd MMM, HH:mm')}">Start</div>
+                                <div th:text="'→ ' + ${#temporals.format(a.endTime, 'dd MMM, HH:mm')}">End</div>
+                            </td>
+                            <td>
+                                <span th:if="${a.published}" class="bid-history-active">Published</span>
+                                <span th:unless="${a.published}" class="bid-history-archived">Draft</span>
+                            </td>
+                            <td><span th:replace="~{common/fragments :: statusBadge(${a.status})}"></span></td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{'/admin/auctions/' + ${a.id}}" class="btn-subtle py-1 px-2">View</a>
+                                <a th:if="${a.status.name() != 'COMPLETED'}" th:href="@{'/admin/auctions/' + ${a.id} + '/edit'}" class="btn-outline-forest py-1 px-2" style="font-size:0.8rem;">Edit</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

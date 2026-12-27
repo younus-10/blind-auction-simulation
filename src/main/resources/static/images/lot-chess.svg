@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#172B25"/>
+  <rect x="28" y="28" width="584" height="364" fill="none" stroke="#C6A45C" stroke-width="1" stroke-opacity="0.35"/>
+  <rect x="200" y="250" width="240" height="38" rx="4" fill="#315B48"/>
+  <rect x="200" y="250" width="48" height="38" fill="#E5E1D5"/>
+  <rect x="296" y="250" width="48" height="38" fill="#E5E1D5"/>
+  <rect x="392" y="250" width="48" height="38" fill="#E5E1D5"/>
+  <rect x="296" y="138" width="48" height="112" rx="16" fill="#C6A45C"/>
+  <circle cx="320" cy="116" r="24" fill="#E5E1D5"/>
+  <rect x="308" y="82" width="24" height="14" rx="4" fill="#C6A45C"/>
+  <text x="320" y="366" text-anchor="middle" fill="#E5E1D5" font-family="Georgia, serif" font-size="16" letter-spacing="4">STAUNTON COLLECTIBLE</text>
+</svg>

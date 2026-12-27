@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head('Submit Secret Bid')}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: bidderSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('Submit Secret Bid', 'Bidder')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <a th:href="@{'/bidder/auctions/' + ${auction.id}}" class="small text-muted d-inline-flex align-items-center gap-1 mb-3">
+                <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Back to Auction Details
+            </a>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="surface-card p-4 p-md-5">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <div class="auction-category mb-1" th:text="${auction.category}">Category</div>
+                                <h2 class="h3 mb-1" th:text="${auction.title}">Auction Title</h2>
+                                <p class="small text-muted mb-0">Starting Bid: <strong th:text="${currencySymbol} + ${#numbers.formatDecimal(auction.startingBid, 1, 'COMMA', 2, 'POINT')}">₹0</strong></p>
+                            </div>
+                            <span th:replace="~{common/fragments :: statusBadge(${auction.status})}"></span>
+                        </div>
+
+                        <div class="privacy-banner mb-4">
+                            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+                            <div>
+                                Your bid is encrypted in transit and stored privately. You may submit multiple bids —
+                                your <strong>latest valid bid</strong> automatically becomes your active bid, while
+                                earlier submissions stay recorded in your personal history.
+                            </div>
+                        </div>
+
+                        <div th:if="${auction.acceptingBids}">
+                            <form th:action="@{'/bidder/auctions/' + ${auction.id} + '/bid'}" th:object="${bidForm}" method="post" novalidate>
+                                <div class="mb-3">
+                                    <label for="bidAmount" class="form-label">Secret Bid Amount (<span th:text="${currencySymbol}">₹</span>)</label>
+                                    <input type="number" id="bidAmount" step="0.01" min="0.01" th:field="*{amount}"
+                                           class="form-control form-control-lg"
+                                           th:classappend="${#fields.hasErrors('amount')} ? ' is-invalid'"
+                                           th:placeholder="'Minimum ' + ${auction.startingBid}">
+                                    <div class="invalid-feedback" th:errors="*{amount}"></div>
+                                    <div class="form-text">Must be greater than zero and at least the starting bid of
+                                        <span th:text="${currencySymbol} + ${#numbers.formatDecimal(auction.startingBid, 1, 'COMMA', 2, 'POINT')}">₹0</span>.
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="bidNote" class="form-label">Private Note <span class="text-muted fw-normal">(optional, visible only to you &amp; admin)</span></label>
+                                    <textarea id="bidNote" rows="2" maxlength="250" th:field="*{note}" class="form-control"
+                                              th:classappend="${#fields.hasErrors('note')} ? ' is-invalid'"
+                                              placeholder="e.g., Personal valuation ceiling"></textarea>
+                                    <div class="invalid-feedback" th:errors="*{note}"></div>
+                                </div>
+                                <div class="d-grid d-sm-flex gap-2">
+                                    <button type="submit" class="btn-forest px-4 py-2 justify-content-center">
+                                        <i data-lucide="lock" style="width:16px;height:16px;"></i>
+                                        <span>Seal &amp; Submit Secret Bid</span>
+                                    </button>
+                                    <a th:href="@{'/bidder/auctions/' + ${auction.id}}" class="btn-outline-forest justify-content-center">Cancel</a>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div th:unless="${auction.acceptingBids}" class="alert-elegant alert-danger-elegant">
+                            <i data-lucide="alert-circle" style="width:18px;height:18px;flex-shrink:0;"></i>
+                            <span>This auction is not currently accepting secret bids (it may be upcoming, closed, or cancelled).</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="surface-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-uppercase text-muted fw-bold" style="letter-spacing:0.1em;">Remaining Window</span>
+                        </div>
+                        <div th:if="${auction.status.name() == 'ACTIVE'}" class="countdown-pill w-100 justify-content-center py-2 mb-3">
+                            <i data-lucide="clock" style="width:15px;height:15px;"></i>
+                            <span th:attr="data-countdown-target=${auction.endTimeIso},data-countdown-prefix='Closes in ',data-countdown-done='Auction closing now'">Active</span>
+                        </div>
+                        <div class="small text-muted">Deadline: <strong th:text="${#temporals.format(auction.endTime, 'dd MMM yyyy, hh:mm a')}">End</strong></div>
+                    </div>
+
+                    <div class="surface-card p-4 mb-4" style="border-left:4px solid var(--muted-green);">
+                        <div class="small text-uppercase text-muted fw-bold mb-1" style="letter-spacing:0.1em;">My Current Active Bid</div>
+                        <div th:if="${myActiveBid != null}">
+                            <div class="font-display fw-bold" style="font-size:2rem; color:var(--forest);"
+                                 th:text="${currencySymbol} + ${#numbers.formatDecimal(myActiveBid.amount, 1, 'COMMA', 2, 'POINT')}">₹0</div>
+                            <div class="small text-muted" th:text="'Recorded ' + ${#temporals.format(myActiveBid.submittedAt, 'dd MMM yyyy, hh:mm:ss a')}">Time</div>
+                        </div>
+                        <div th:if="${myActiveBid == null}" class="small text-muted">
+                            You have not submitted a bid for this lot yet.
+                        </div>
+                    </div>
+
+                    <div class="surface-card overflow-hidden" th:unless="${#lists.isEmpty(myBidHistory)}">
+                        <div class="p-3 px-4 border-bottom">
+                            <h3 class="h6 mb-0">My Previous Submissions</h3>
+                        </div>
+                        <table class="elegant-table">
+                            <tbody>
+                            <tr th:each="b : ${myBidHistory}">
+                                <td class="fw-semibold" th:text="${currencySymbol} + ${#numbers.formatDecimal(b.amount, 1, 'COMMA', 2, 'POINT')}">₹0</td>
+                                <td>
+                                    <span th:if="${b.active}" class="bid-history-active">Active</span>
+                                    <span th:unless="${b.active}" class="bid-history-archived">Archived</span>
+                                </td>
+                                <td class="small text-muted text-end" th:text="${#temporals.format(b.submittedAt, 'dd MMM, HH:mm:ss')}">Time</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

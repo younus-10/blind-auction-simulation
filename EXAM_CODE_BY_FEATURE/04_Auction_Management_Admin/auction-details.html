@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{common/fragments :: head(${auction.title})}"></head>
+<body>
+<div class="portal-shell">
+    <aside th:replace="~{common/fragments :: adminSidebar(${activeNav})}"></aside>
+    <div class="portal-main">
+        <header th:replace="~{common/fragments :: portalTopbar('Auction Oversight', 'Administrator')}"></header>
+        <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <a th:href="@{/admin/auctions}" class="small text-muted d-inline-flex align-items-center gap-1">
+                    <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Back to Manage Auctions
+                </a>
+                <a th:href="@{'/auctions/' + ${auction.id}}" class="btn-subtle py-1 px-2" target="_blank">
+                    <i data-lucide="external-link" style="width:14px;height:14px;"></i> Preview Public Page
+                </a>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="surface-card overflow-hidden h-100">
+                        <img th:src="@{${auction.imageUrl ?: '/images/lot-default.svg'}}" th:alt="${auction.itemName}"
+                             style="width:100%; max-height:300px; object-fit:cover; background:var(--forest);">
+                        <div class="p-4">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span th:replace="~{common/fragments :: statusBadge(${auction.status})}"></span>
+                                <span th:if="${auction.published}" class="bid-history-active">Published</span>
+                                <span th:unless="${auction.published}" class="bid-history-archived">Draft</span>
+                                <span class="small text-muted ms-auto" th:text="${auction.category}">Category</span>
+                            </div>
+                            <h2 class="h3 mb-1" th:text="${auction.title}">Title</h2>
+                            <p class="small text-muted mb-3">Item: <strong th:text="${auction.itemName}">Item</strong></p>
+                            <p class="small mb-0" style="white-space:pre-line;" th:text="${auction.description}">Description</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="surface-card p-4 mb-4">
+                        <h3 class="h5 mb-3">Schedule &amp; Controls</h3>
+                        <dl class="row small mb-4">
+                            <dt class="col-5 text-muted">Starting Bid</dt>
+                            <dd class="col-7 fw-bold" th:text="${currencySymbol} + ${#numbers.formatDecimal(auction.startingBid, 1, 'COMMA', 2, 'POINT')}">₹0</dd>
+                            <dt class="col-5 text-muted">Start Time</dt>
+                            <dd class="col-7" th:text="${#temporals.format(auction.startTime, 'dd MMM yyyy, hh:mm a')}">Start</dd>
+                            <dt class="col-5 text-muted">End Time</dt>
+                            <dd class="col-7" th:text="${#temporals.format(auction.endTime, 'dd MMM yyyy, hh:mm a')}">End</dd>
+                            <dt class="col-5 text-muted">Total Sealed Bids</dt>
+                            <dd class="col-7 fw-semibold" th:text="${#lists.size(bids)}">0</dd>
+                        </dl>
+
+                        <div class="d-grid gap-2">
+                            <a th:if="${auction.status.name() != 'COMPLETED'}"
+                               th:href="@{'/admin/auctions/' + ${auction.id} + '/edit'}" class="btn-outline-forest justify-content-center">
+                                Edit Auction Details
+                            </a>
+
+                            <form th:action="@{'/admin/auctions/' + ${auction.id} + '/publish'}" method="post" th:if="${auction.status.name() != 'COMPLETED'}">
+                                <button type="submit" class="btn-subtle w-100 justify-content-center"
+                                        th:text="${auction.published} ? 'Unpublish (Move to Draft)' : 'Publish Auction'">Toggle Publish</button>
+                            </form>
+
+                            <form th:action="@{'/admin/auctions/' + ${auction.id} + '/start'}" method="post"
+                                  th:if="${auction.status.name() == 'UPCOMING'}">
+                                <button type="submit" class="btn-forest w-100 justify-content-center"
+                                        data-confirm="Start this auction immediately and open sealed bidding?">Start Auction Now</button>
+                            </form>
+
+                            <form th:action="@{'/admin/auctions/' + ${auction.id} + '/close'}" method="post"
+                                  th:if="${auction.status.name() == 'ACTIVE' or auction.status.name() == 'UPCOMING'}">
+                                <button type="submit" class="btn-gold w-100 justify-content-center"
+                                        data-confirm="Close this auction now and determine the winner automatically?">Close &amp; Determine Winner</button>
+                            </form>
+
+                            <form th:action="@{'/admin/auctions/' + ${auction.id} + '/cancel'}" method="post"
+                                  th:if="${auction.status.name() == 'ACTIVE' or auction.status.name() == 'UPCOMING'}">
+                                <button type="submit" class="btn w-100 btn-sm" style="background:var(--danger-bg); color:var(--danger); border:1px solid #E3C2C2;"
+                                        data-confirm="Are you sure you want to cancel this auction?">Cancel Auction</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Result Card if Completed -->
+                    <div th:if="${result != null}">
+                        <div th:if="${result.hasWinner}" class="result-banner">
+                            <div class="small text-uppercase fw-bold mb-1" style="color:var(--gold); letter-spacing:0.14em;">Finalized Winner</div>
+                            <div class="h4 text-white mb-1" th:text="${result.winnerName}">Winner</div>
+                            <div class="font-display fw-bold mb-2" style="font-size:2rem; color:var(--gold);"
+                                 th:text="${currencySymbol} + ${#numbers.formatDecimal(result.winningAmount, 1, 'COMMA', 2, 'POINT')}">₹0</div>
+                            <div class="small opacity-85" th:text="${result.summaryMessage}">Summary</div>
+                        </div>
+                        <div th:unless="${result.hasWinner}" class="result-banner-empty text-center">
+                            <div class="fw-bold" th:text="${result.summaryMessage}">NO WINNER — NO VALID BIDS RECEIVED</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complete Admin Bid Audit Table -->
+            <div class="surface-card overflow-hidden">
+                <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                    <h3 class="h5 mb-0">All Submitted Sealed Bids (Admin Audit View)</h3>
+                    <span class="small text-muted">Ranked by Active → Highest Amount → Earliest Timestamp</span>
+                </div>
+                <div th:if="${#lists.isEmpty(bids)}" class="p-4 text-center text-muted small">No bids received for this auction.</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(bids)}">
+                    <table class="elegant-table">
+                        <thead>
+                        <tr>
+                            <th>Bid ID</th>
+                            <th>Bidder</th>
+                            <th>Email</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Note</th>
+                            <th>Submitted At</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="b : ${bids}">
+                            <td class="small text-muted" th:text="${b.id}">1</td>
+                            <td class="fw-semibold" th:text="${b.bidderName}">Name</td>
+                            <td class="small text-muted" th:text="${b.bidderEmail}">Email</td>
+                            <td class="fw-bold" th:text="${currencySymbol} + ${#numbers.formatDecimal(b.amount, 1, 'COMMA', 2, 'POINT')}">₹0</td>
+                            <td>
+                                <span th:if="${b.active}" class="bid-history-active">Active Bid</span>
+                                <span th:unless="${b.active}" class="bid-history-archived">Historical</span>
+                            </td>
+                            <td class="small text-muted" th:text="${b.note ?: '—'}">—</td>
+                            <td class="small text-muted" th:text="${#temporals.format(b.submittedAt, 'dd MMM yyyy, HH:mm:ss.SSS')}">Time</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>
