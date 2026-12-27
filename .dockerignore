@@ -1,0 +1,12 @@
+.git
+.gitignore
+target/
+data/
+uploads/
+logs/
+EXAM_CODE_BY_FEATURE/
+documentation/
+README.md
+*.md
+.vscode/
+.idea/
