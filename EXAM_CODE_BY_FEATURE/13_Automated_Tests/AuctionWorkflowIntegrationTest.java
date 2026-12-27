@@ -19,6 +19,7 @@ import com.blindauction.service.AuctionResultService;
 import com.blindauction.service.AuctionScheduler;
 import com.blindauction.service.AuctionService;
 import com.blindauction.service.BidService;
+import com.blindauction.service.DataResetService;
 import com.blindauction.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,7 @@ class AuctionWorkflowIntegrationTest {
     @Autowired private BidService bidService;
     @Autowired private AuctionResultService resultService;
     @Autowired private AuctionScheduler scheduler;
+    @Autowired private DataResetService dataResetService;
     @Autowired private UserRepository userRepository;
     @Autowired private AuctionRepository auctionRepository;
     @Autowired private BidRepository bidRepository;
@@ -223,6 +225,35 @@ class AuctionWorkflowIntegrationTest {
         Optional<PublicResultView> res = resultService.getPublicResultIfCompleted(closed.getId());
         assertTrue(res.isPresent());
         assertEquals(bidderA.getFullName(), res.get().winnerName());
+    }
+
+    @Test
+    void adminDataReset_requiresPhraseAndPasswordAndPreservesCurrentAdmin() {
+        Auction auction = createActiveAuction(new BigDecimal("1000.00"));
+        bidRepository.save(new Bid(auction, bidderA, new BigDecimal("1500.00"), "Demo bid", true));
+        auctionService.closeAuctionAndDetermineWinner(auction.getId());
+
+        // Reject wrong confirmation phrase
+        assertThrows(BusinessException.class,
+                () -> dataResetService.resetAllExceptAdmin(admin.getId(), "WRONG", "Admin@123"));
+        // Reject wrong password
+        assertThrows(BusinessException.class,
+                () -> dataResetService.resetAllExceptAdmin(admin.getId(), "RESET", "WrongPass"));
+        assertEquals(1, auctionRepository.count());
+
+        // Valid reset clears everything except current admin
+        DataResetService.ResetSummary summary =
+                dataResetService.resetAllExceptAdmin(admin.getId(), "RESET", "Admin@123");
+
+        assertEquals(1, summary.auctionsDeleted());
+        assertEquals(1, summary.bidsDeleted());
+        assertEquals(1, summary.resultsDeleted());
+        assertEquals(2, summary.usersDeleted());
+        assertEquals(0, auctionRepository.count());
+        assertEquals(0, bidRepository.count());
+        assertEquals(0, resultRepository.count());
+        assertEquals(1, userRepository.count());
+        assertTrue(userRepository.existsById(admin.getId()));
     }
 
     private Auction createActiveAuction(BigDecimal startingBid) {

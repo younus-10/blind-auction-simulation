@@ -7,6 +7,7 @@
     <div class="portal-main">
         <header th:replace="~{common/fragments :: portalTopbar('System Settings', 'Administrator')}"></header>
         <main class="portal-content">
+            <div th:replace="~{common/fragments :: flashAlerts}"></div>
             <div class="row g-4">
                 <div class="col-lg-7">
                     <div class="surface-card p-4 mb-4">
@@ -36,6 +37,42 @@
                             <li class="d-flex justify-content-between py-1 border-bottom"><span>Total Secret Bids</span><strong th:text="${stats.totalBids}">0</strong></li>
                             <li class="d-flex justify-content-between py-1"><span>Finalized Results</span><strong th:text="${stats.completedAuctions}">0</strong></li>
                         </ul>
+                    </div>
+                </div>
+
+                <!-- Danger Zone: Admin-Only Data Reset -->
+                <div class="col-12">
+                    <div class="surface-card p-4" style="border:1px solid #D9A7A7; border-left:4px solid var(--danger);">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i data-lucide="alert-triangle" style="color:var(--danger); width:20px; height:20px;"></i>
+                            <h2 class="h4 mb-0" style="color:var(--danger);">Danger Zone — Clear All Data</h2>
+                        </div>
+                        <p class="small text-muted mb-3">
+                            Permanently deletes <strong>all auctions</strong>, <strong>all sealed bids</strong>,
+                            <strong>all auction results</strong>, uploaded lot images, and <strong>all other user accounts</strong>
+                            (including demo accounts). Your own administrator account (<strong th:text="${currentUserEmail}">admin</strong>)
+                            will be kept safe so you stay logged in and can start completely fresh.
+                            This action cannot be undone.
+                        </p>
+                        <form th:action="@{/admin/settings/reset-data}" method="post" class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label for="confirmText" class="form-label">Type <code>RESET</code> to confirm</label>
+                                <input type="text" id="confirmText" name="confirmText" class="form-control"
+                                       placeholder="RESET" autocomplete="off" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="adminPassword" class="form-label">Current Admin Password</label>
+                                <input type="password" id="adminPassword" name="adminPassword" class="form-control"
+                                       placeholder="Enter your password" autocomplete="current-password" required>
+                            </div>
+                            <div class="col-md-4 d-grid">
+                                <button type="submit" class="btn py-2 fw-semibold"
+                                        style="background:var(--danger); color:#FFFFFF; border:1px solid var(--danger); border-radius:var(--radius-sm);"
+                                        data-confirm="This will PERMANENTLY delete all auctions, bids, results, and other user accounts (keeping only your Admin login). Are you sure?">
+                                    Clear All Platform Data
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>

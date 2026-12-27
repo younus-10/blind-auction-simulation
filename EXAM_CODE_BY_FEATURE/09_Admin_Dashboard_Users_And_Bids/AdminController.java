@@ -13,6 +13,7 @@ import com.blindauction.service.AuctionResultService;
 import com.blindauction.service.AuctionService;
 import com.blindauction.service.BidService;
 import com.blindauction.service.DashboardService;
+import com.blindauction.service.DataResetService;
 import com.blindauction.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,6 +43,7 @@ public class AdminController {
     private final BidService bidService;
     private final AuctionResultService resultService;
     private final UserService userService;
+    private final DataResetService dataResetService;
 
     @Value("${app.scheduler.interval-ms:15000}")
     private long schedulerIntervalMs;
@@ -56,12 +58,14 @@ public class AdminController {
                            AuctionService auctionService,
                            BidService bidService,
                            AuctionResultService resultService,
-                           UserService userService) {
+                           UserService userService,
+                           DataResetService dataResetService) {
         this.dashboardService = dashboardService;
         this.auctionService = auctionService;
         this.bidService = bidService;
         this.resultService = resultService;
         this.userService = userService;
+        this.dataResetService = dataResetService;
     }
 
     @GetMapping("/dashboard")
@@ -372,5 +376,25 @@ public class AdminController {
         model.addAttribute("stats", dashboardService.getAdminStats());
         model.addAttribute("activeNav", "settings");
         return "admin/settings";
+    }
+
+    @PostMapping("/settings/reset-data")
+    public String resetPlatformData(@AuthenticationPrincipal CustomUserDetails adminUser,
+                                    @RequestParam("confirmText") String confirmText,
+                                    @RequestParam("adminPassword") String adminPassword,
+                                    RedirectAttributes redirectAttributes) {
+        try {
+            DataResetService.ResetSummary summary = dataResetService.resetAllExceptAdmin(
+                    adminUser.getId(), confirmText, adminPassword);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Platform data cleared successfully ("
+                            + summary.auctionsDeleted() + " auctions, "
+                            + summary.bidsDeleted() + " bids, "
+                            + summary.resultsDeleted() + " results, and "
+                            + summary.usersDeleted() + " other users removed). Your admin account remains active.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/admin/settings";
     }
 }
